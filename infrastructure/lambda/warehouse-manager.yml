@@ -1,0 +1,34 @@
+warehouseManagerApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-warehouse-manager-api
+  description: Warehouse stock manager module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: warehouse-manager
+  events:
+    - httpApi:
+        path: /stocks
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /stocks/{id}
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /stocks
+        method: post
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /stocks/{id}
+        method: put
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /stocks/{id}
+        method: delete
+        authorizer:
+          name: appCognitoAuthorizer

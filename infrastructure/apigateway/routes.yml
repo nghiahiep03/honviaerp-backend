@@ -1,0 +1,120 @@
+publicRoutes:
+  - method: post
+    path: /auth/login
+
+protectedRoutes:
+  - method: get
+    path: /auth/me
+  - method: get
+    path: /dashboard
+
+  - method: get
+    path: /accounts
+  - method: get
+    path: /accounts/{id}
+  - method: post
+    path: /accounts
+  - method: put
+    path: /accounts/{id}
+  - method: delete
+    path: /accounts/{id}
+
+  - method: get
+    path: /users
+  - method: get
+    path: /users/{id}
+  - method: post
+    path: /users
+  - method: put
+    path: /users/{id}
+  - method: delete
+    path: /users/{id}
+
+  - method: get
+    path: /warehouses
+  - method: get
+    path: /warehouses/{id}
+  - method: post
+    path: /warehouses
+  - method: put
+    path: /warehouses/{id}
+  - method: delete
+    path: /warehouses/{id}
+
+  - method: get
+    path: /stocks
+  - method: get
+    path: /stocks/{id}
+  - method: post
+    path: /stocks
+  - method: put
+    path: /stocks/{id}
+  - method: delete
+    path: /stocks/{id}
+
+  - method: get
+    path: /farms
+  - method: get
+    path: /farms/{id}
+  - method: post
+    path: /farms
+  - method: put
+    path: /farms/{id}
+  - method: delete
+    path: /farms/{id}
+
+  - method: get
+    path: /raw-areas
+  - method: get
+    path: /raw-areas/{id}
+  - method: post
+    path: /raw-areas
+  - method: put
+    path: /raw-areas/{id}
+  - method: delete
+    path: /raw-areas/{id}
+
+  - method: get
+    path: /productions
+  - method: get
+    path: /productions/{id}
+  - method: post
+    path: /productions
+  - method: put
+    path: /productions/{id}
+  - method: delete
+    path: /productions/{id}
+
+  - method: get
+    path: /boms
+  - method: get
+    path: /boms/{id}
+  - method: post
+    path: /boms
+  - method: put
+    path: /boms/{id}
+  - method: delete
+    path: /boms/{id}
+
+  - method: get
+    path: /traces
+  - method: get
+    path: /traces/{id}
+  - method: post
+    path: /traces
+
+  - method: get
+    path: /files
+  - method: get
+    path: /files/{id}
+  - method: post
+    path: /files
+  - method: put
+    path: /files/{id}
+  - method: delete
+    path: /files/{id}
+
+  - method: get
+    path: /ai/logs
+  - method: post
+    path: /ai/ask

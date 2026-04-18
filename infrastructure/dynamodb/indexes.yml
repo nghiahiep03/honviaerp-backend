@@ -1,0 +1,55 @@
+users:
+  - IndexName: email-index
+    KeySchema:
+      - AttributeName: email
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL
+
+accounts:
+  - IndexName: email-index
+    KeySchema:
+      - AttributeName: email
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL
+
+warehouses:
+  - IndexName: code-index
+    KeySchema:
+      - AttributeName: code
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL
+
+rawAreas:
+  - IndexName: materialCode-index
+    KeySchema:
+      - AttributeName: materialCode
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL
+
+productions:
+  - IndexName: orderCode-index
+    KeySchema:
+      - AttributeName: orderCode
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL
+
+boms:
+  - IndexName: bomCode-index
+    KeySchema:
+      - AttributeName: bomCode
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL
+
+farms:
+  - IndexName: farmCode-index
+    KeySchema:
+      - AttributeName: farmCode
+        KeyType: HASH
+    Projection:
+      ProjectionType: ALL

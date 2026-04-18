@@ -1,0 +1,34 @@
+accountApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-account-api
+  description: Account module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: account
+  events:
+    - httpApi:
+        path: /accounts
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /accounts/{id}
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /accounts
+        method: post
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /accounts/{id}
+        method: put
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /accounts/{id}
+        method: delete
+        authorizer:
+          name: appCognitoAuthorizer

@@ -1,0 +1,17 @@
+authApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-auth-api
+  description: Auth module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: auth
+  events:
+    - httpApi:
+        path: /auth/login
+        method: post
+    - httpApi:
+        path: /auth/me
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer

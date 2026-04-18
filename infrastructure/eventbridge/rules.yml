@@ -1,0 +1,23 @@
+Resources:
+  HonviaEventBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: ${self:service}-${sls:stage}-bus
+
+  HonviaEventsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/events/${self:service}-${sls:stage}-events
+      RetentionInDays: 14
+
+  HonviaAppEventsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: ${self:service}-${sls:stage}-app-events-rule
+      EventBusName: !Ref HonviaEventBus
+      EventPattern:
+        source:
+          - honvia.erp
+      Targets:
+        - Arn: !GetAtt HonviaEventsLogGroup.Arn
+          Id: HonviaEventsLogTarget

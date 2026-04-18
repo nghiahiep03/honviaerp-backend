@@ -1,0 +1,6 @@
+appCognitoAuthorizer:
+  type: jwt
+  identitySource: $request.header.Authorization
+  issuerUrl: ${ssm:/honvia/${sls:stage}/cognito/issuer-url}
+  audience:
+    - ${ssm:/honvia/${sls:stage}/cognito/client-id}

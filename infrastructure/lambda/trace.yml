@@ -1,0 +1,24 @@
+traceApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-trace-api
+  description: Trace module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: trace
+  events:
+    - httpApi:
+        path: /traces
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /traces/{id}
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /traces
+        method: post
+        authorizer:
+          name: appCognitoAuthorizer

@@ -1,0 +1,34 @@
+warehouseApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-warehouse-api
+  description: Warehouse module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: warehouse
+  events:
+    - httpApi:
+        path: /warehouses
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /warehouses/{id}
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /warehouses
+        method: post
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /warehouses/{id}
+        method: put
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /warehouses/{id}
+        method: delete
+        authorizer:
+          name: appCognitoAuthorizer

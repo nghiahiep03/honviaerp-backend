@@ -1,0 +1,19 @@
+aiApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-ai-api
+  description: AI module API
+  memorySize: 512
+  timeout: 30
+  environment:
+    MODULE_NAME: ai
+  events:
+    - httpApi:
+        path: /ai/logs
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /ai/ask
+        method: post
+        authorizer:
+          name: appCognitoAuthorizer

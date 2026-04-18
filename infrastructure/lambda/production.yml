@@ -1,0 +1,34 @@
+productionApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-production-api
+  description: Production module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: production
+  events:
+    - httpApi:
+        path: /productions
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /productions/{id}
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /productions
+        method: post
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /productions/{id}
+        method: put
+        authorizer:
+          name: appCognitoAuthorizer
+    - httpApi:
+        path: /productions/{id}
+        method: delete
+        authorizer:
+          name: appCognitoAuthorizer

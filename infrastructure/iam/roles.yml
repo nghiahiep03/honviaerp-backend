@@ -1,0 +1,64 @@
+provider:
+  iam:
+    role:
+      statements: ${file(./infrastructure/iam/roles.yml)}
+      - Effect: Allow
+  Action:
+    - logs:CreateLogGroup
+    - logs:CreateLogStream
+    - logs:PutLogEvents
+  Resource: "*"
+
+- Effect: Allow
+  Action:
+    - dynamodb:GetItem
+    - dynamodb:PutItem
+    - dynamodb:UpdateItem
+    - dynamodb:DeleteItem
+    - dynamodb:Scan
+    - dynamodb:Query
+    - dynamodb:BatchWriteItem
+    - dynamodb:BatchGetItem
+  Resource:
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-users
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-users/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-accounts
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-accounts/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-warehouses
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-warehouses/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-stocks
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-farms
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-farms/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-raw-areas
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-raw-areas/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-productions
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-productions/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-boms
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-boms/index/*
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-traces
+    - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:service}-${sls:stage}-files
+
+- Effect: Allow
+  Action:
+    - s3:PutObject
+    - s3:GetObject
+    - s3:DeleteObject
+    - s3:ListBucket
+  Resource:
+    - arn:aws:s3:::${self:service}-${sls:stage}-uploads
+    - arn:aws:s3:::${self:service}-${sls:stage}-uploads/*
+    - arn:aws:s3:::${self:service}-${sls:stage}-public
+    - arn:aws:s3:::${self:service}-${sls:stage}-public/*
+
+- Effect: Allow
+  Action:
+    - events:PutEvents
+  Resource:
+    - arn:aws:events:${aws:region}:${aws:accountId}:event-bus/${self:service}-${sls:stage}-bus
+
+- Effect: Allow
+  Action:
+    - ssm:GetParameter
+    - ssm:GetParameters
+  Resource:
+    - arn:aws:ssm:${aws:region}:${aws:accountId}:parameter/honvia/${sls:stage}/*

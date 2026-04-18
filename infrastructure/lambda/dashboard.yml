@@ -1,0 +1,14 @@
+dashboardApi:
+  handler: src/handlers/http-api.handler
+  name: ${self:service}-${sls:stage}-dashboard-api
+  description: Dashboard module API
+  memorySize: 256
+  timeout: 15
+  environment:
+    MODULE_NAME: dashboard
+  events:
+    - httpApi:
+        path: /dashboard
+        method: get
+        authorizer:
+          name: appCognitoAuthorizer
