@@ -2,7 +2,6 @@ const {
   required,
   isEmail,
   validateFields,
-  minLength,
 } = require("../../core/validator");
 
 function validateLogin(data = {}) {
@@ -16,9 +15,6 @@ function validateLogin(data = {}) {
   if (!isEmail(data.email)) {
     return "Email invalid";
   }
-
-  const passwordError = minLength(data.password, 6, "Password");
-  if (passwordError) return passwordError;
 
   return null;
 }
