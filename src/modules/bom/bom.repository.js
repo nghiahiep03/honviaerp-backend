@@ -1,70 +1,19 @@
-let boms = [
-  {
-    id: "bom-1",
-    bomCode: "BOM-001",
-    productCode: "FG-BOX-01",
-    productName: "Metal Box",
-    version: "v1.0",
-    isActive: true,
-    items: [
-      {
-        materialCode: "RM-STEEL-01",
-        materialName: "Steel Coil",
-        quantity: 1.2,
-        unit: "kg",
-        lossRate: 2,
-        note: "Main material",
-      },
-    ],
-    note: "Default BOM for Metal Box",
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return boms;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-boms`;
+
+class BomRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
+  async findByBomCode(bomCode) { return this.findOneByIndex("bomCode-index", "bomCode", bomCode); }
 }
 
-async function findById(id) {
-  return boms.find((item) => item.id === id) || null;
-}
-
-async function findByBomCode(bomCode) {
-  return boms.find((item) => item.bomCode === bomCode) || null;
-}
-
-async function insert(data) {
-  boms.push(data);
-  return data;
-}
-
-async function updateById(id, payload) {
-  const index = boms.findIndex((item) => item.id === id);
-  if (index === -1) return null;
-
-  boms[index] = {
-    ...boms[index],
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  };
-
-  return boms[index];
-}
-
-async function deleteById(id) {
-  const existed = boms.some((item) => item.id === id);
-  if (!existed) return false;
-
-  boms = boms.filter((item) => item.id !== id);
-  return true;
-}
+const repository = new BomRepository();
 
 module.exports = {
-  findAll,
-  findById,
-  findByBomCode,
-  insert,
-  updateById,
-  deleteById,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  findByBomCode: (code) => repository.findByBomCode(code),
+  insert: (data) => repository.insert(data),
+  updateById: (id, payload) => repository.updateById(id, payload),
+  deleteById: (id) => repository.deleteById(id),
 };

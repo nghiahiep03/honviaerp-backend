@@ -1,70 +1,26 @@
-const productions = [];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function getAll() {
-  return productions;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-productions`;
+
+class ProductionRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
+
+  async getByCode(productionCode) { return this.findOneByIndex("orderCode-index", "orderCode", productionCode); }
+  async findBySourceLotCode(sourceLotCode) { return this.findWhere("sourceLotCode", sourceLotCode); }
+  async findByFgLotCode(fgLotCode) { return this.findWhere("fgLotCode", fgLotCode); }
+  async findByStatus(status) { return this.findWhere("status", status); }
 }
 
-async function getById(id) {
-  return productions.find((x) => x.id === id) || null;
-}
-
-async function getByCode(productionCode) {
-  return productions.find((x) => x.productionCode === productionCode) || null;
-}
-
-async function insert(record) {
-  productions.push(record);
-  return record;
-}
-
-async function updateById(id, patch) {
-  const index = productions.findIndex((x) => x.id === id);
-  if (index === -1) return null;
-
-  productions[index] = {
-    ...productions[index],
-    ...patch,
-  };
-
-  return productions[index];
-}
-
-async function findBySourceLotCode(sourceLotCode) {
-  return productions.filter((x) => x.sourceLotCode === sourceLotCode);
-}
-
-async function findByFgLotCode(fgLotCode) {
-  return productions.filter((x) => x.fgLotCode === fgLotCode);
-}
-
-async function findByReferenceLotCode(lotCode) {
-  return productions.filter(
-    (x) => x.sourceLotCode === lotCode || x.fgLotCode === lotCode
-  );
-}
-
-async function findByStatus(status) {
-  return productions.filter((x) => x.status === status);
-}
-
-async function removeById(id) {
-  const index = productions.findIndex((x) => x.id === id);
-  if (index === -1) return null;
-
-  const deleted = productions[index];
-  productions.splice(index, 1);
-  return deleted;
-}
+const repository = new ProductionRepository();
 
 module.exports = {
-  getAll,
-  getById,
-  getByCode,
-  insert,
-  updateById,
-  findBySourceLotCode,
-  findByFgLotCode,
-  findByReferenceLotCode,
-  findByStatus,
-  removeById,
+  getAll: () => repository.findAll(),
+  getById: (id) => repository.findById(id),
+  getByCode: (code) => repository.getByCode(code),
+  insert: (data) => repository.insert(data),
+  updateById: (id, payload) => repository.updateById(id, payload),
+  findBySourceLotCode: (code) => repository.findBySourceLotCode(code),
+  findByFgLotCode: (code) => repository.findByFgLotCode(code),
+  findByStatus: (status) => repository.findByStatus(status),
+  removeById: (id) => repository.deleteById(id),
 };

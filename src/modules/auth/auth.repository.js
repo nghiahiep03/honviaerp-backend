@@ -1,38 +1,32 @@
-let authUsers = [
-  {
-    id: "admin-1",
-    name: "Admin",
-    email: "admin@honvia.com",
-    password: "123",
-    role: "admin",
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "user-1",
-    name: "Andy",
-    email: "andy@gmail.com",
-    password: "123",
-    role: "user",
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findByEmail(email) {
-  return authUsers.find((user) => user.email === email) || null;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-users`;
+
+class AuthRepository extends BaseRepository {
+  constructor() {
+    super(TABLE_NAME);
+  }
+
+  async findByEmail(email) {
+    return this.findOneByIndex("email-index", "email", email);
+  }
 }
 
-async function findById(id) {
-  return authUsers.find((user) => user.id === id) || null;
-}
+const repository = new AuthRepository();
 
-async function getAllAuthUsers() {
-  return authUsers;
+async function seedIfEmpty() {
+  try {
+    const users = await repository.findAll();
+    if (users.length === 0) {
+      await repository.insert({ id: "admin-1", name: "Admin", email: "admin@honvia.com", password: "123", role: "admin", isActive: true, createdAt: new Date().toISOString() });
+      await repository.insert({ id: "user-1", name: "Andy", email: "andy@gmail.com", password: "123", role: "user", isActive: true, createdAt: new Date().toISOString() });
+    }
+  } catch(e) {}
 }
+seedIfEmpty();
 
 module.exports = {
-  findByEmail,
-  findById,
-  getAllAuthUsers,
+  findByEmail: (email) => repository.findByEmail(email),
+  findById: (id) => repository.findById(id),
+  getAllAuthUsers: () => repository.findAll(),
 };

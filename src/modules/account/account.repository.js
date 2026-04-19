@@ -1,72 +1,29 @@
-let accounts = [
-  {
-    id: "acc-1",
-    name: "Admin",
-    email: "admin@honvia.com",
-    password: "123456",
-    role: "admin",
-    department: "system",
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-  },
-  {
-    id: "acc-2",
-    name: "Andy",
-    email: "andy@gmail.com",
-    password: "123456",
-    role: "user",
-    department: "sales",
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return accounts;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-accounts`;
+
+class AccountRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
+  async findByEmail(email) { return this.findOneByIndex("email-index", "email", email); }
 }
 
-async function findById(id) {
-  return accounts.find((item) => item.id === id) || null;
+const repository = new AccountRepository();
+
+async function seedIfEmpty() {
+  try {
+    const items = await repository.findAll();
+    if (items.length === 0) {
+      await repository.insert({ id: "acc-1", name: "Admin", email: "admin@honvia.com", password: "123", role: "admin", department: "system", isActive: true, createdAt: new Date().toISOString(), updatedAt: null });
+    }
+  } catch(e) {}
 }
-
-async function findByEmail(email) {
-  return accounts.find((item) => item.email === email) || null;
-}
-
-async function insert(account) {
-  accounts.push(account);
-  return account;
-}
-
-async function updateById(id, payload) {
-  const index = accounts.findIndex((item) => item.id === id);
-
-  if (index === -1) return null;
-
-  accounts[index] = {
-    ...accounts[index],
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  };
-
-  return accounts[index];
-}
-
-async function deleteById(id) {
-  const existed = accounts.some((item) => item.id === id);
-  if (!existed) return false;
-
-  accounts = accounts.filter((item) => item.id !== id);
-  return true;
-}
+seedIfEmpty();
 
 module.exports = {
-  findAll,
-  findById,
-  findByEmail,
-  insert,
-  updateById,
-  deleteById,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  findByEmail: (email) => repository.findByEmail(email),
+  insert: (data) => repository.insert(data),
+  updateById: (id, payload) => repository.updateById(id, payload),
+  deleteById: (id) => repository.deleteById(id),
 };

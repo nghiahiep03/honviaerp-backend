@@ -1,34 +1,15 @@
-let traces = [
-  {
-    id: "tr-1",
-    eventType: "inbound",
-    itemCode: "RM-STEEL-01",
-    batchCode: "BATCH-001",
-    warehouseId: "wh-1",
-    quantity: 100,
-    unit: "kg",
-    actor: "Admin",
-    note: "Initial inbound stock",
-    referenceNo: "REF-001",
-    createdAt: new Date().toISOString(),
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return traces;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-traces`;
+
+class TraceRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
 }
 
-async function findById(id) {
-  return traces.find((item) => item.id === id) || null;
-}
-
-async function insert(data) {
-  traces.push(data);
-  return data;
-}
+const repository = new TraceRepository();
 
 module.exports = {
-  findAll,
-  findById,
-  insert,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  insert: (data) => repository.insert(data),
 };

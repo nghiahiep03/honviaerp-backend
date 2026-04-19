@@ -1,56 +1,17 @@
-let files = [
-  {
-    id: "file-1",
-    fileName: "bom-metal-box.pdf",
-    fileType: "pdf",
-    moduleName: "bom",
-    referenceId: "bom-1",
-    fileUrl: "/mock-files/bom-metal-box.pdf",
-    uploadedBy: "Admin",
-    note: "BOM reference document",
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return files;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-files`;
+
+class FilesRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
 }
 
-async function findById(id) {
-  return files.find((item) => item.id === id) || null;
-}
-
-async function insert(data) {
-  files.push(data);
-  return data;
-}
-
-async function updateById(id, payload) {
-  const index = files.findIndex((item) => item.id === id);
-  if (index === -1) return null;
-
-  files[index] = {
-    ...files[index],
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  };
-
-  return files[index];
-}
-
-async function deleteById(id) {
-  const existed = files.some((item) => item.id === id);
-  if (!existed) return false;
-
-  files = files.filter((item) => item.id !== id);
-  return true;
-}
+const repository = new FilesRepository();
 
 module.exports = {
-  findAll,
-  findById,
-  insert,
-  updateById,
-  deleteById,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  insert: (data) => repository.insert(data),
+  updateById: (id, payload) => repository.updateById(id, payload),
+  deleteById: (id) => repository.deleteById(id),
 };

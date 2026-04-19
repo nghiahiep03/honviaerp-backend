@@ -1,61 +1,29 @@
-let warehouses = [
-  {
-    id: "wh-1",
-    warehouseCode: "WH-001",
-    warehouseName: "Main Warehouse",
-    warehouseType: "raw",
-    location: "Hanoi",
-    manager: "Admin",
-    status: "active",
-    note: "Main raw material warehouse",
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return warehouses;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-warehouses`;
+
+class WarehouseRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
+  async findByCode(code) { return this.findOneByIndex("code-index", "code", code); }
 }
 
-async function findById(id) {
-  return warehouses.find((w) => w.id === id) || null;
+const repository = new WarehouseRepository();
+
+async function seedIfEmpty() {
+  try {
+    const items = await repository.findAll();
+    if (items.length === 0) {
+      await repository.insert({ id: "wh-1", warehouseCode: "WH-001", code: "WH-001", warehouseName: "Main Warehouse", warehouseType: "raw", location: "Hanoi", manager: "Admin", status: "active", note: "Main raw material warehouse", createdAt: new Date().toISOString(), updatedAt: null });
+    }
+  } catch(e) {}
 }
-
-async function findByCode(warehouseCode) {
-  return warehouses.find((w) => w.warehouseCode === warehouseCode) || null;
-}
-
-async function insert(data) {
-  warehouses.push(data);
-  return data;
-}
-
-async function updateById(id, payload) {
-  const index = warehouses.findIndex((w) => w.id === id);
-  if (index === -1) return null;
-
-  warehouses[index] = {
-    ...warehouses[index],
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  };
-
-  return warehouses[index];
-}
-
-async function deleteById(id) {
-  const existed = warehouses.some((w) => w.id === id);
-  if (!existed) return false;
-
-  warehouses = warehouses.filter((w) => w.id !== id);
-  return true;
-}
+seedIfEmpty();
 
 module.exports = {
-  findAll,
-  findById,
-  findByCode,
-  insert,
-  updateById,
-  deleteById,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  findByCode: (code) => repository.findByCode(code),
+  insert: (data) => repository.insert(data),
+  updateById: (id, payload) => repository.updateById(id, payload),
+  deleteById: (id) => repository.deleteById(id),
 };

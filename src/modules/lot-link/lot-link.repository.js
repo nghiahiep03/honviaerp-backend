@@ -1,30 +1,25 @@
-let lotLinks = [];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return lotLinks;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-lot-links`;
+
+class LotLinkRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
+
+  async findByParentLotCode(parentLotCode) {
+    return this.findWhere("parentLotCode", parentLotCode);
+  }
+
+  async findByChildLotCode(childLotCode) {
+    return this.findWhere("childLotCode", childLotCode);
+  }
 }
 
-async function findById(id) {
-  return lotLinks.find((x) => x.id === id) || null;
-}
-
-async function findByParentLotCode(parentLotCode) {
-  return lotLinks.filter((x) => x.parentLotCode === parentLotCode);
-}
-
-async function findByChildLotCode(childLotCode) {
-  return lotLinks.filter((x) => x.childLotCode === childLotCode);
-}
-
-async function insert(data) {
-  lotLinks.push(data);
-  return data;
-}
+const repository = new LotLinkRepository();
 
 module.exports = {
-  findAll,
-  findById,
-  findByParentLotCode,
-  findByChildLotCode,
-  insert,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  findByParentLotCode: (code) => repository.findByParentLotCode(code),
+  findByChildLotCode: (code) => repository.findByChildLotCode(code),
+  insert: (data) => repository.insert(data),
 };

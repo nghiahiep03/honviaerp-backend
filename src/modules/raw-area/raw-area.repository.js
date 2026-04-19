@@ -1,61 +1,19 @@
-let rawAreas = [
-  {
-    id: "raw-1",
-    materialCode: "RM-STEEL-01",
-    materialName: "Steel Coil",
-    category: "steel",
-    unit: "kg",
-    specification: "SPHC 1.2mm",
-    origin: "Korea",
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-  },
-];
+const BaseRepository = require("../../shared/db/base.repository");
 
-async function findAll() {
-  return rawAreas;
+const TABLE_NAME = `${process.env.DYNAMO_TABLE_PREFIX || "honviaerp-backend-prod"}-raw-areas`;
+
+class RawAreaRepository extends BaseRepository {
+  constructor() { super(TABLE_NAME); }
+  async findByMaterialCode(materialCode) { return this.findOneByIndex("materialCode-index", "materialCode", materialCode); }
 }
 
-async function findById(id) {
-  return rawAreas.find((item) => item.id === id) || null;
-}
-
-async function findByMaterialCode(materialCode) {
-  return rawAreas.find((item) => item.materialCode === materialCode) || null;
-}
-
-async function insert(data) {
-  rawAreas.push(data);
-  return data;
-}
-
-async function updateById(id, payload) {
-  const index = rawAreas.findIndex((item) => item.id === id);
-  if (index === -1) return null;
-
-  rawAreas[index] = {
-    ...rawAreas[index],
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  };
-
-  return rawAreas[index];
-}
-
-async function deleteById(id) {
-  const existed = rawAreas.some((item) => item.id === id);
-  if (!existed) return false;
-
-  rawAreas = rawAreas.filter((item) => item.id !== id);
-  return true;
-}
+const repository = new RawAreaRepository();
 
 module.exports = {
-  findAll,
-  findById,
-  findByMaterialCode,
-  insert,
-  updateById,
-  deleteById,
+  findAll: () => repository.findAll(),
+  findById: (id) => repository.findById(id),
+  findByMaterialCode: (code) => repository.findByMaterialCode(code),
+  insert: (data) => repository.insert(data),
+  updateById: (id, payload) => repository.updateById(id, payload),
+  deleteById: (id) => repository.deleteById(id),
 };
